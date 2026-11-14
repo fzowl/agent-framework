@@ -12,7 +12,8 @@ Integration with Voyage AI for text embedding generation and contextualized chun
 - `dimensions` is validated against the model's supported sizes and sent as `output_dimension` only when
   set. `input_type` (`"document"`/`"query"`) and `truncation` are sent only when set.
 - A request holds at most 1000 inputs (`MAX_BATCH_SIZE`) and, per model, at most the tokens in
-  `_ModelSpec.max_request_tokens` (`None` for `voyage-code-4`: no ceiling is documented, so none is assumed).
+  `_ModelSpec.max_request_tokens`. Voyage AI documents none for `voyage-code-4`; it uses 120K like the other
+  120K models (a live request of 124K tokens was accepted, so this is conservative).
   `split_into_requests` splits larger calls into consecutive requests and `get_embeddings` sums usage. Tokens
   are counted with the SDK's `client.count_tokens` (its tokenizer is fetched from the Hugging Face Hub on first
   use); there is no estimation. A counting failure raises instead of sending an unsplit request.

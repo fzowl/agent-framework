@@ -87,22 +87,18 @@ async def split_into_requests(
     model: str,
     values: Sequence[str],
     *,
-    max_request_tokens: int | None,
+    max_request_tokens: int,
 ) -> list[Sequence[str]]:
     """Split ``values`` into consecutive requests within Voyage AI's per-request limits.
 
-    A request holds at most ``MAX_BATCH_SIZE`` inputs and, for models with a documented ceiling,
-    at most ``max_request_tokens`` tokens in total. Tokens are counted with the SDK's ``count_tokens``,
-    which uses the model's own tokenizer. An input over the ceiling on its own still gets its own
-    request, and the service decides.
+    A request holds at most ``MAX_BATCH_SIZE`` inputs and at most ``max_request_tokens`` tokens in total.
+    Tokens are counted with the SDK's ``count_tokens``, which uses the model's own tokenizer. An input over
+    the ceiling on its own still gets its own request, and the service decides.
 
     Raises:
         IntegrationException: If the tokens cannot be counted, for example because the tokenizer cannot be
             loaded. Requests are never sent unsplit in that case.
     """
-    if max_request_tokens is None:
-        return [values[start : start + MAX_BATCH_SIZE] for start in range(0, len(values), MAX_BATCH_SIZE)]
-
     try:
         token_counts = await asyncio.to_thread(lambda: [client.count_tokens([value], model) for value in values])
     except Exception as ex:

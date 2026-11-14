@@ -204,12 +204,6 @@ async def test_tokens_are_counted_for_every_call_to_a_model_with_a_ceiling() -> 
     sdk.count_tokens.assert_called_once_with(["short text"], "voyage-4")
 
 
-async def test_model_without_a_documented_ceiling_is_split_by_input_count_only() -> None:
-    client, sdk = make_client(make_response([[0.1]]), model="voyage-code-4")
-    await client.get_embeddings(["a" * 500_000])
-    sdk.count_tokens.assert_not_called()
-
-
 async def test_tokenizer_failure_fails_the_call_instead_of_sending_unsplit_requests() -> None:
     client, sdk = make_client(model="voyage-4-large")
     sdk.count_tokens.side_effect = OSError("hub unreachable")

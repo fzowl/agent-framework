@@ -54,8 +54,8 @@ logger = logging.getLogger("agent_framework.voyageai")
 @dataclass(frozen=True)
 class _ModelSpec:
     dimensions: tuple[int, ...]
-    max_request_tokens: int | None
-    """The documented ceiling on the tokens of one request, or ``None`` when Voyage AI documents none."""
+    max_request_tokens: int
+    """The ceiling on the tokens of one request."""
 
 
 _FIXED_DIMENSIONS: Final = (1024,)
@@ -64,8 +64,9 @@ _MODELS: Final[Mapping[str, _ModelSpec]] = {
     "voyage-4-large": _ModelSpec(MATRYOSHKA_DIMENSIONS, 120_000),
     "voyage-4": _ModelSpec(MATRYOSHKA_DIMENSIONS, 320_000),
     "voyage-4-lite": _ModelSpec(MATRYOSHKA_DIMENSIONS, 1_000_000),
-    # No per-request token ceiling is documented for voyage-code-4, so none is assumed.
-    "voyage-code-4": _ModelSpec(MATRYOSHKA_DIMENSIONS, None),
+    # Voyage AI documents no per-request token ceiling for voyage-code-4. It is split like the other
+    # 120K models, which is conservative: the service accepted a 124K-token request in a live check.
+    "voyage-code-4": _ModelSpec(MATRYOSHKA_DIMENSIONS, 120_000),
     "voyage-3-large": _ModelSpec(MATRYOSHKA_DIMENSIONS, 120_000),
     "voyage-3.5": _ModelSpec(MATRYOSHKA_DIMENSIONS, 320_000),
     "voyage-3.5-lite": _ModelSpec(MATRYOSHKA_DIMENSIONS, 1_000_000),
@@ -74,7 +75,7 @@ _MODELS: Final[Mapping[str, _ModelSpec]] = {
     "voyage-law-2": _ModelSpec(_FIXED_DIMENSIONS, 120_000),
 }
 """The text embedding models this client accepts, with the ``dimensions`` each one supports and the
-ceiling Voyage AI documents for the tokens of one request.
+ceiling on the tokens of one request.
 
 The model is always named by the caller; there is no default. A name outside this table is rejected
 before any request is sent. The Voyage AI SDK also runs some open-weight models locally, and this
@@ -274,7 +275,7 @@ class RawVoyageAIEmbeddingClient(
     ) -> GeneratedEmbeddings[list[float], VoyageAIEmbeddingOptionsT]:
         """Call the Voyage AI embeddings API.
 
-        Inputs beyond ``MAX_BATCH_SIZE``, or beyond the model's documented per-request token ceiling,
+        Inputs beyond ``MAX_BATCH_SIZE``, or beyond the model's per-request token ceiling,
         are sent as consecutive requests. The tokens are counted with the SDK's ``count_tokens``, whose
         tokenizer is downloaded on first use.
         Vectors keep the order of ``values``, usage is summed, and a failed request fails the whole call.

@@ -73,15 +73,14 @@ results = await collection.search("How do I call a model?", embeddings_options={
 
 ### Requests and usage
 
-A request holds at most 1000 inputs, and each model has a documented ceiling on the tokens of one request
-(1M for `voyage-4-lite` and `voyage-3.5-lite`, 320K for `voyage-4` and `voyage-3.5`, 120K for the others;
-none is documented for `voyage-code-4`, so only the input count is limited there). The client splits larger calls
-into consecutive requests within both limits, returns the vectors in order, and sums usage.
+A request holds at most 1000 inputs, and each model has a ceiling on the tokens of one request (1M for
+`voyage-4-lite` and `voyage-3.5-lite`, 320K for `voyage-4` and `voyage-3.5`, 120K for the others). Voyage AI
+documents no ceiling for `voyage-code-4`; it is split like the other 120K models, which is conservative. The client
+splits larger calls into consecutive requests within both limits, returns the vectors in order, and sums usage.
 
 Tokens are counted with the SDK's `count_tokens`, which uses the model's own tokenizer. The tokenizer is
 downloaded from the Hugging Face Hub on first use. If tokens cannot be counted, the call raises
-`IntegrationException` instead of sending an unsplit request. `voyage-code-4` has no documented ceiling, so
-calls to it are split by input count only and never load a tokenizer.
+`IntegrationException` instead of sending an unsplit request.
 
 Usage comes from the token count the service reports. A response without one raises
 `IntegrationInvalidResponseException` instead of reporting zero tokens.
