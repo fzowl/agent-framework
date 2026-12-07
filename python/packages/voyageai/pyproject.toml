@@ -23,7 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "agent-framework-core>=1.26.0,<2",
-    "voyageai>=0.6.0,<0.7",
+    "voyageai>=0.6.1,<0.7",
 ]
 
 [tool.ruff]
